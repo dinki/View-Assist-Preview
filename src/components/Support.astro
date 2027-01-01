@@ -1,6 +1,7 @@
 ---
 // The "support View Assist" buttons. <Support /> is the big version on the home page,
 // <Support small /> is the row at the bottom of every other page.
+import StarGoal from './StarGoal.astro';
 const {small = false} = Astro.props;
 const REPO = 'dinki/view_assist_integration';
 const STAR = `https://github.com/${REPO}`;
@@ -14,6 +15,7 @@ const cup = 'M4 8h13v1h1.5a3.5 3.5 0 0 1 0 7h-1.8A5 5 0 0 1 12 19.500H9A5 5 0 0 
 {small ? (
   <aside class="small" aria-label="Support View Assist">
     <p><strong>Is View Assist useful to you?</strong> A star takes two clicks and helps others find it.</p>
+    <StarGoal repo={REPO} />
     <div class="row">
       <a class="btn main" href={STAR}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={star} /></svg>Star on GitHub</a>
       <a class="btn" href={SUBSCRIBE}><svg class="yt" viewBox="0 0 24 24" aria-hidden="true"><path d={play} /></svg>Subscribe</a>
@@ -25,10 +27,7 @@ const cup = 'M4 8h13v1h1.5a3.5 3.5 0 0 1 0 7h-1.8A5 5 0 0 1 12 19.500H9A5 5 0 0 
     <div class="star">
       <h2>Give us a star</h2>
       <p>It’s free, it takes two clicks, and it helps other Home Assistant users discover View Assist.</p>
-      <div class="goal" data-repo={REPO} hidden>
-        <p><strong data-count></strong> stars so far. Help us reach <strong data-goal></strong>!</p>
-        <div class="track"><div class="fill"></div></div>
-      </div>
+      <StarGoal repo={REPO} />
       <a class="btn main" href={STAR}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={star} /></svg>Star View Assist on GitHub</a>
       <p class="how">On GitHub, press <span class="gh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={star} /></svg>Star</span> near the top of the page. You’ll need a free GitHub account.</p>
     </div>
@@ -46,33 +45,6 @@ const cup = 'M4 8h13v1h1.5a3.5 3.5 0 0 1 0 7h-1.8A5 5 0 0 1 12 19.500H9A5 5 0 0 
     </div>
   </div>
 )}
-
-<script>
-  // Shows the live star count and the next goal. If GitHub can't be reached, that part just stays hidden.
-  const box = document.querySelector<HTMLElement>('.goal[data-repo]');
-  if (box) {
-    const show = (stars: number) => {
-      const goal = [100, 250, 500, 1000, 2500, 5000, 10000].find((g) => g > stars);
-      if (!goal) return;
-      box.querySelector('[data-count]')!.textContent = stars.toLocaleString('en-US');
-      box.querySelector('[data-goal]')!.textContent = goal.toLocaleString('en-US');
-      box.querySelector<HTMLElement>('.fill')!.style.width = `${(stars / goal) * 100}%`;
-      box.hidden = false;
-    };
-    const load = async () => {
-      try {
-        const saved = sessionStorage.getItem('va-stars');
-        if (saved) return show(+saved);
-        const reply = await fetch(`https://api.github.com/repos/${box.dataset.repo}`);
-        const stars = reply.ok && (await reply.json()).stargazers_count;
-        if (!Number.isInteger(stars)) return;
-        sessionStorage.setItem('va-stars', String(stars));
-        show(stars);
-      } catch {}
-    };
-    load();
-  }
-</script>
 
 <style>
   svg { width: 1.25em; height: 1.25em; flex: none; fill: currentColor; fill-rule: evenodd; }
@@ -104,10 +76,6 @@ const cup = 'M4 8h13v1h1.5a3.5 3.5 0 0 1 0 7h-1.8A5 5 0 0 1 12 19.500H9A5 5 0 0 
   }
   .big p { margin: 0; color: var(--va-muted); }
   .star > p:first-of-type { max-width: 34rem; font-size: 1.125rem; }
-  .goal { max-width: 34rem; margin: 1.75rem 0 0; }
-  .goal strong { color: var(--sl-color-white); font-size: 1.25rem; }
-  .track { height: 0.7rem; margin-top: 0.6rem; border-radius: 1rem; background: var(--sl-color-gray-5); overflow: hidden; }
-  .fill { height: 100%; border-radius: 1rem; background: var(--va-link); }
   .star .btn { margin: 1.75rem 0 1rem; padding: 0.9rem 1.7rem; font-size: 1.125rem; }
   .big .how { font-size: 0.95rem; }
   .gh {

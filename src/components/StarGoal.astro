@@ -1,0 +1,56 @@
+---
+// The live star count with a progress bar. Used on the home page and at the bottom of every other page.
+const {repo} = Astro.props;
+---
+
+<div class="goal" data-repo={repo} hidden>
+  <p><strong data-count></strong> stars so far. Help us reach <strong data-goal></strong>!</p>
+  <div class="track"><div class="fill"></div></div>
+  <p class="note">Just gave us a star? Thank you! It counts right away on GitHub, but can take a few minutes to show here.</p>
+</div>
+
+<script>
+  // If GitHub can't be reached, the last known count stays, or this part stays hidden.
+  const STEP = 25; // the goal is always the next multiple of this
+  const WAIT = 10 * 60 * 1000; // ask GitHub again after 10 minutes
+  const KEY = 'va-stars';
+  const box = document.querySelector<HTMLElement>('.goal[data-repo]');
+  if (box) {
+    const show = (stars: number) => {
+      const goal = (Math.floor(stars / STEP) + 1) * STEP;
+      box.querySelector('[data-count]')!.textContent = stars.toLocaleString('en-US');
+      box.querySelector('[data-goal]')!.textContent = goal.toLocaleString('en-US');
+      box.querySelector<HTMLElement>('.fill')!.style.width = `${(stars / goal) * 100}%`;
+      box.hidden = false;
+    };
+    const load = async () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+        if (Number.isInteger(saved?.stars)) show(saved.stars);
+        if (saved && Date.now() - saved.at < WAIT) return;
+      } catch {}
+      try {
+        const reply = await fetch(`https://api.github.com/repos/${box.dataset.repo}`);
+        const stars = reply.ok && (await reply.json()).stargazers_count;
+        if (!Number.isInteger(stars)) return;
+        show(stars);
+        localStorage.setItem(KEY, JSON.stringify({stars, at: Date.now()}));
+      } catch {}
+    };
+    load();
+    // Keep an open page up to date, but not one in a background tab
+    setInterval(() => { if (!document.hidden) load(); }, 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+  }
+</script>
+
+<style>
+  .goal { flex: 1 1 100%; max-width: 38.5rem; }
+  .goal p { margin: 0; }
+  .goal strong { display: inline; color: var(--sl-color-white); font-size: 1.15em; }
+  .track { height: 0.55rem; margin-top: 0.45rem; border-radius: 1rem; background: var(--sl-color-gray-5); overflow: hidden; }
+  .fill { height: 100%; border-radius: 1rem; background: var(--va-link); transition: width 0.4s; }
+  .goal .note { margin-top: 0.5rem; color: var(--sl-color-gray-3); font-size: 0.8rem; line-height: 1.45; }
+  :global(.big) .goal { max-width: 34rem; margin-top: 1.75rem; }
+  :global(.big) .track { height: 0.7rem; margin-top: 0.6rem; }
+</style>
