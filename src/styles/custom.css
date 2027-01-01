@@ -1,0 +1,48 @@
+:root {
+  --sl-font: 'Instrument Sans Variable';
+  --va-heading: 'Figtree Variable', sans-serif;
+  --sl-color-accent-low: #0c3245;
+  --sl-color-accent: #0284bf;
+  --sl-color-accent-high: #7fd4ff;
+  --sl-color-black: #10181e;
+  --sl-color-gray-6: #18232b;
+  --sl-color-gray-5: #2b3a45;
+  --sl-color-bg-nav: #0b1319;
+  --sl-color-bg-sidebar: #0b1319;
+  --va-link: #03a9f4;
+  --va-band: #14202a;
+  --va-muted: #a9b8c3;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #cfeaf5;
+  --sl-color-accent: #00779e;
+  --sl-color-accent-high: #00475e;
+  --sl-color-black: #fff;
+  --sl-color-gray-6: #e9eff3;
+  --sl-color-gray-5: #c3ced6;
+  --sl-color-bg-nav: #fff;
+  --sl-color-bg-sidebar: #f6fafc;
+  --va-link: #007fa8;
+  --va-band: #eaf5fb;
+  --va-muted: #4c5b66;
+}
+
+h1, h2, h3, h4, h5, h6, .site-title { font-family: var(--va-heading); }
+.site-title img { height: 1.15rem; }
+
+/* Screenshots of settings dialogs are shown at their natural size */
+.sl-markdown-content img { border-radius: 0.5rem; }
+
+/* Home page: full width bands instead of a text column */
+html:has(.va-home) main { padding: 0; }
+html:has(.va-home) .content-panel { padding: 0; }
+html:has(.va-home) .content-panel .sl-container { max-width: none; margin: 0; }
+html:has(.va-home) .content-panel footer { display: none; } /* next/previous links aren't needed here */
+html:has(.va-home) .va-footer {
+  max-width: 82rem;
+  margin-top: 0;
+  margin-inline: auto;
+  padding: 2rem clamp(1.25rem, 4vw, 3rem);
+  border: 0;
+}

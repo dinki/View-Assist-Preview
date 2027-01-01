@@ -1,0 +1,218 @@
+---
+import Support from './Support.astro';
+import {url} from '../lib/url.mjs';
+import styles from '../styles/home.module.css';
+
+const COMMANDS = '/docs/extend-functionality/voice-commands';
+
+// Ready-made commands. The first six are ones Home Assistant does not have.
+const HIGHLIGHTS = [
+  {
+    img: 'calendar',
+    alt: 'The family calendar on a display',
+    title: 'Run your calendar',
+    text: '“Add dentist at 3 PM tomorrow to the family calendar.” It checks with you first.',
+    to: `${COMMANDS}/calendar`,
+  },
+  {
+    img: 'timers',
+    alt: 'A pizza timer, a reminder and an alarm',
+    title: 'Remember everything',
+    text: 'Alarms, reminders and as many named timers as dinner needs.',
+    to: `${COMMANDS}/timers`,
+  },
+  {
+    img: 'call',
+    alt: 'Call screen: Connected to Kitchen, with a Hang up button',
+    title: 'Call another room',
+    text: '“Drop in on the kitchen.” Talk between displays and voice-only speakers.',
+    to: `${COMMANDS}/calls`,
+  },
+  {
+    img: 'weather',
+    alt: 'Five day weather forecast',
+    title: 'Know before you go',
+    text: 'The forecast for any day, even by the hour, and whether to take an umbrella.',
+    to: `${COMMANDS}/weather`,
+  },
+  {
+    img: 'cameras',
+    alt: 'Backyard and patio cameras side by side',
+    title: 'Look outside',
+    text: 'Bring up one camera, or a whole group of them side by side.',
+    to: `${COMMANDS}/cameras`,
+  },
+  {
+    img: 'music',
+    alt: 'Album art with playback controls',
+    title: 'Name that tune',
+    text: 'Ask for a song and see the album art. Then ask, “Who sings this?”',
+    to: `${COMMANDS}/music`,
+  },
+  {
+    img: 'list',
+    alt: 'Shopping list with milk, eggs, bread, bananas and coffee',
+    title: 'Keep the lists',
+    text: 'Add things, cross them off, and hear what is still on your list.',
+    to: `${COMMANDS}/lists`,
+  },
+  {
+    img: 'locate',
+    alt: 'Map with a location marker',
+    title: 'Find your people',
+    text: 'Ask where someone is and get the answer on a map.',
+    to: `${COMMANDS}/locate`,
+  },
+  {
+    img: 'lights',
+    alt: 'Outside Lights shown switched on',
+    title: 'Control your home',
+    text: 'Turn on the lights by voice, then tap the screen to turn them off again.',
+    to: COMMANDS,
+  },
+];
+
+const PROMISES = [
+  {title: 'It stays home', text: 'Your commands are understood and carried out by your own Home Assistant. AI can be your backup, but only if you want it.', to: '/docs/privacy'},
+  {title: 'You decide what it can reach', text: 'View Assist works with what you expose to Assist. The rest of your home stays out of it.', to: '/docs/privacy'},
+  {title: 'No account, no subscription', text: 'There is no View Assist server and nothing to sign up for. It is free.', to: '/docs/privacy#our-promises'},
+  {title: 'Screen or no screen', text: 'Tablets, phones, smart displays, Voice PE, ESPHome speakers. If Home Assistant can use it for voice, so can View Assist.', to: '/docs/supported-devices'},
+];
+
+const GROW = [
+  {
+    img: 'plugins-browse',
+    alt: 'The Plugins page, with plugins to browse and install',
+    title: 'Plugins',
+    text: 'New voice commands for scores, comics, news or your own sensors. Install one, or make one by filling in a form.',
+    to: '/docs/extend-functionality/plugins',
+  },
+  {
+    img: 'alerts-browse',
+    alt: 'Ready-made alerts, such as doorbell camera and trash day',
+    title: 'Alerts',
+    text: 'The dryer is done. Someone is at the door. Your home tells you, out loud and on screen.',
+    to: '/docs/extend-functionality/alerts',
+  },
+  {
+    img: 'welcome',
+    alt: 'View Assist Settings, with every device and its live screen',
+    title: 'One place for it all',
+    text: 'See every device live, try a command from your computer, and change anything in a few clicks.',
+    to: '/docs/view-assist-configuration',
+  },
+];
+
+const STEPS = [
+  {title: 'Give Home Assistant a voice', text: 'Set up Assist. If it already answers you, this one is done.', to: '/docs/viewassist-setup/assist-pipeline'},
+  {title: 'Install View Assist', text: 'A few clicks in HACS. The commands and screens come with it.', to: '/docs/viewassist-setup/view-assist-integration'},
+  {title: 'Add a device and talk', text: 'View Assist finds your device and guides you through the rest.', to: '/docs/viewassist-setup/add-a-satellite'},
+];
+
+const DEVICES = [
+  {name: 'Lenovo ThinkSmart View', to: '/docs/supported-devices/android-devices/lenovo-thinksmart-view'},
+  {name: 'Lenovo Smart Display', to: '/docs/supported-devices/android-devices/lenovo-smart-display'},
+  {name: 'Amazon Echo Show 5', to: '/docs/supported-devices/android-devices/amazon-echo-show5'},
+  {name: 'Amazon Echo Show 8', to: '/docs/supported-devices/android-devices/amazon-echo-show8'},
+  {name: 'NSPanel Pro 120', to: '/docs/supported-devices/android-devices/nspanelpro120'},
+  {name: 'Xiaomi Smart Clock', to: '/docs/supported-devices/android-devices/xiaomi-smart-clock'},
+  {name: 'Home Assistant Voice PE', to: '/docs/supported-devices/esphome-devices/homeassistant-vpe'},
+  {name: 'M5Stack Atom Echo', to: '/docs/supported-devices/esphome-devices/m5stack-atom-echo'},
+];
+
+const img = url('/img/home/');
+---
+
+<div class="not-content">
+<section class={styles.section}>
+  <h2>Say it. It’s handled.</h2>
+  <p class={styles.intro}>
+    Calendars, reminders, calls between rooms. Home Assistant has no ready-made command for
+    these. View Assist does, and they work the moment you install it.
+  </p>
+  <ul class={styles.highlights}>
+    {HIGHLIGHTS.map((item) => (
+      <li>
+        <a href={url(item.to)} class={styles.card}>
+          <img src={`${img}${item.img}.webp`} alt={item.alt} width="960" height="600" loading="lazy" />
+          <h3>{item.title}</h3>
+          <p>{item.text}</p>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p class={styles.more}><a href={url(COMMANDS)}>See everything you can say</a></p>
+</section>
+
+<section class={styles.band}>
+  <div class={styles.section}>
+    <h2>Your home. Your business.</h2>
+    <p class={styles.intro}>A voice assistant lives where you live. Ours is built so you can trust it there.</p>
+    <ul class={styles.news}>
+      {PROMISES.map((item) => (
+        <li>
+          <h3><a href={url(item.to)}>{item.title}</a></h3>
+          <p>{item.text}</p>
+        </li>
+      ))}
+    </ul>
+    <p class={styles.more}><a href={url('/docs/privacy')}>Read exactly what goes online, and what doesn’t</a></p>
+  </div>
+</section>
+
+<section class={styles.section}>
+  <h2>Make it yours, without code</h2>
+  <p class={styles.intro}>Start with what’s there. Add to it whenever you have an idea.</p>
+  <ul class={styles.highlights}>
+    {GROW.map((item) => (
+      <li>
+        <a href={url(item.to)} class:list={[styles.card, styles.shot]}>
+          <img src={url(`/img/settings/${item.img}.webp`)} alt={item.alt} width="944" height="645" loading="lazy" />
+          <h3>{item.title}</h3>
+          <p>{item.text}</p>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<section class={styles.band}>
+<div class={styles.section}>
+  <h2>Up and running in three steps</h2>
+  <ol class={styles.steps}>
+    {STEPS.map((step) => (
+      <li>
+        <h3><a href={url(step.to)}>{step.title}</a></h3>
+        <p>{step.text}</p>
+      </li>
+    ))}
+  </ol>
+  <h2 class={styles.devicesTitle}>That gadget in the drawer? It’s perfect.</h2>
+  <p class={styles.intro}>
+    Almost any Android device with a screen and a microphone will do, and voice-only speakers are just as
+    welcome. We have guides for these:
+  </p>
+  <ul class={styles.devices}>
+    {DEVICES.map((device) => (
+      <li><a href={url(device.to)}>{device.name}</a></li>
+    ))}
+  </ul>
+</div>
+</section>
+
+<section id="support">
+  <div class={styles.section}>
+    <Support />
+  </div>
+</section>
+
+<section class={styles.closing}>
+  <h2>Built by people who talk to their houses</h2>
+  <p>Join more than 1,700 people on Discord. Get help, show off your setup and shape what comes next.</p>
+  <div class={styles.actions}>
+    <a class={styles.primary} href="https://discord.gg/3WXXfGAf8T">Join the Discord</a>
+    <a class={styles.secondary} href={url("/docs/community-contributions")}>See how you can help</a>
+  </div>
+</section>
+      
+</div>

@@ -1,0 +1,16 @@
+---
+import Default from '@astrojs/starlight/components/SocialIcons.astro';
+import {url} from '../lib/url.mjs';
+---
+
+<a class="va-nav" href={url('/docs/intro')}>Docs</a>
+<Default />
+
+<style>
+  .va-nav {
+    color: var(--sl-color-white);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .va-nav:hover { color: var(--sl-color-text-accent); }
+</style>

@@ -1,0 +1,75 @@
+---
+import {url} from '../lib/url.mjs';
+import styles from '../styles/voice-demo.module.css';
+
+const SCENES = [
+  {id: 'weather', say: 'Do I need an umbrella tomorrow?', alt: 'Weather view with current conditions and a five day forecast'},
+  {id: 'timers', say: 'Remind me to call the dentist at 2 PM', alt: 'A pizza timer, a reminder at 2:00 PM and an alarm at 5:00 PM'},
+  {id: 'calendar', say: "What's on the family calendar this week?", alt: 'The family calendar with five events'},
+  {id: 'call', say: 'Drop in on the kitchen', alt: 'Call screen: Connected to Kitchen, with a Hang up button'},
+  {id: 'cameras', say: 'Show me the backyard cameras', alt: 'Camera view with backyard and patio cameras side by side'},
+  {id: 'list', say: "What's on my shopping list?", alt: 'Shopping list with milk, eggs, bread, bananas and coffee'},
+  {id: 'music', say: 'Play Sitting, Waiting, Wishing by Jack Johnson', alt: 'Music view with album art and playback controls'},
+  {id: 'locate', say: 'Where is Mickey?', alt: 'Map view showing Mickey at the Magic Kingdom in Florida'},
+  {id: 'lights', say: 'Turn on the outside lights', alt: 'Outside Lights shown switched on'},
+];
+
+const img = url('/img/home/');
+---
+
+<div class={styles.demo} data-demo data-view-on={styles.viewActive} data-dot-on={styles.dotActive}>
+  <p class={styles.phrase} data-phrase>
+    <span class={styles.wave} aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span data-say>“{SCENES[0].say}”</span>
+  </p>
+  <div class={styles.device}>
+    <div class={styles.screen}>
+      {SCENES.map((s, i) => (
+        <img src={`${img}${s.id}.webp`} alt={i ? '' : s.alt} data-alt={s.alt} data-view aria-hidden={i ? 'true' : 'false'} width="960" height="600" class:list={[styles.view, !i && styles.viewActive]} />
+      ))}
+    </div>
+  </div>
+  <div class={styles.controls}>
+    <button type="button" class={styles.play} data-play>Play</button>
+    {SCENES.map((s, i) => (
+      <button type="button" data-dot data-text={s.say} class:list={[styles.dot, !i && styles.dotActive]} aria-label={`Show: ${s.say}`} aria-pressed={i ? 'false' : 'true'}></button>
+    ))}
+  </div>
+</div>
+
+<script>
+  const SCENE_MS = 5000;
+  for (const demo of document.querySelectorAll<HTMLElement>('[data-demo]')) {
+    const views = [...demo.querySelectorAll<HTMLImageElement>('[data-view]')];
+    const dots = [...demo.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    const phrase = demo.querySelector<HTMLElement>('[data-phrase]')!;
+    const say = demo.querySelector<HTMLElement>('[data-say]')!;
+    const play = demo.querySelector<HTMLButtonElement>('[data-play]')!;
+    const {viewOn, dotOn} = demo.dataset as {viewOn: string; dotOn: string};
+    let active = 0, timer = 0;
+
+    const show = (next: number) => {
+      active = next;
+      views.forEach((v, i) => {
+        v.classList.toggle(viewOn, i === next);
+        v.alt = i === next ? v.dataset.alt! : '';
+        v.setAttribute('aria-hidden', String(i !== next));
+      });
+      dots.forEach((d, i) => {
+        d.classList.toggle(dotOn, i === next);
+        d.setAttribute('aria-pressed', String(i === next));
+      });
+      say.textContent = `“${dots[next].dataset.text}”`;
+      phrase.replaceWith(phrase); // replays the phrase animation
+    };
+    const setPlaying = (on: boolean) => {
+      clearInterval(timer);
+      timer = on ? window.setInterval(() => show((active + 1) % views.length), SCENE_MS) : 0;
+      play.textContent = on ? 'Pause' : 'Play';
+    };
+    play.addEventListener('click', () => setPlaying(!timer));
+    dots.forEach((d, i) => d.addEventListener('click', () => { setPlaying(false); show(i); }));
+    // Only autoplay for people who haven't asked for less motion
+    setPlaying(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+</script>

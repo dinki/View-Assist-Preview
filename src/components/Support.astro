@@ -1,0 +1,142 @@
+---
+// The "support View Assist" buttons. <Support /> is the big version on the home page,
+// <Support small /> is the row at the bottom of every other page.
+const {small = false} = Astro.props;
+const REPO = 'dinki/view_assist_integration';
+const STAR = `https://github.com/${REPO}`;
+const SUBSCRIBE = 'https://www.youtube.com/@viewassist?sub_confirmation=1'; // the ending makes YouTube ask "Subscribe?"
+const COFFEE = 'https://www.buymeacoffee.com/dinki';
+const star = 'm12 2.2 3 6.3 6.9.9-5 4.8 1.2 6.9L12 17.8l-6.1 3.3 1.2-6.9-5-4.8 6.9-.9z';
+const play = 'M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4a2.5 2.5 0 0 0-1.8 1.8A26 26 0 0 0 2 12c0 1.6.1 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8c1.6.4 7.8.4 7.8.4s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.3-1.6.4-3.2.4-4.8s-.1-3.2-.4-4.8ZM10 15V9l5.2 3z';
+const cup = 'M4 8h13v1h1.5a3.5 3.5 0 0 1 0 7h-1.8A5 5 0 0 1 12 19.500H9A5 5 0 0 1 4 14.500Zm13 3v3h1.500a1.500 1.500 0 0 0 0-3ZM7.500 2.500h1.700v3.700H7.500Zm4 0h1.700v3.700h-1.700Z';
+---
+
+{small ? (
+  <aside class="small" aria-label="Support View Assist">
+    <p><strong>Is View Assist useful to you?</strong> A star takes two clicks and helps others find it.</p>
+    <div class="row">
+      <a class="btn main" href={STAR}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={star} /></svg>Star on GitHub</a>
+      <a class="btn" href={SUBSCRIBE}><svg class="yt" viewBox="0 0 24 24" aria-hidden="true"><path d={play} /></svg>Subscribe</a>
+      <a class="btn" href={COFFEE} rel="nofollow"><svg class="bmc" viewBox="0 0 24 24" aria-hidden="true"><path d={cup} /></svg>Buy me a coffee</a>
+    </div>
+  </aside>
+) : (
+  <div class="big">
+    <div class="star">
+      <h2>Give us a star</h2>
+      <p>It’s free, it takes two clicks, and it helps other Home Assistant users discover View Assist.</p>
+      <div class="goal" data-repo={REPO} hidden>
+        <p><strong data-count></strong> stars so far. Help us reach <strong data-goal></strong>!</p>
+        <div class="track"><div class="fill"></div></div>
+      </div>
+      <a class="btn main" href={STAR}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={star} /></svg>Star View Assist on GitHub</a>
+      <p class="how">On GitHub, press <span class="gh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={star} /></svg>Star</span> near the top of the page. You’ll need a free GitHub account.</p>
+    </div>
+    <div class="others">
+      <div>
+        <h3>Subscribe on YouTube</h3>
+        <p>See new features first, with setup guides and demos.</p>
+        <a class="btn" href={SUBSCRIBE}><svg class="yt" viewBox="0 0 24 24" aria-hidden="true"><path d={play} /></svg>Subscribe</a>
+      </div>
+      <div>
+        <h3>Feeling really generous?</h3>
+        <p>View Assist is built by volunteers. A coffee helps keep them going.</p>
+        <a class="btn" href={COFFEE} rel="nofollow"><svg class="bmc" viewBox="0 0 24 24" aria-hidden="true"><path d={cup} /></svg>Buy me a coffee</a>
+      </div>
+    </div>
+  </div>
+)}
+
+<script>
+  // Shows the live star count and the next goal. If GitHub can't be reached, that part just stays hidden.
+  const box = document.querySelector<HTMLElement>('.goal[data-repo]');
+  if (box) {
+    const show = (stars: number) => {
+      const goal = [100, 250, 500, 1000, 2500, 5000, 10000].find((g) => g > stars);
+      if (!goal) return;
+      box.querySelector('[data-count]')!.textContent = stars.toLocaleString('en-US');
+      box.querySelector('[data-goal]')!.textContent = goal.toLocaleString('en-US');
+      box.querySelector<HTMLElement>('.fill')!.style.width = `${(stars / goal) * 100}%`;
+      box.hidden = false;
+    };
+    const load = async () => {
+      try {
+        const saved = sessionStorage.getItem('va-stars');
+        if (saved) return show(+saved);
+        const reply = await fetch(`https://api.github.com/repos/${box.dataset.repo}`);
+        const stars = reply.ok && (await reply.json()).stargazers_count;
+        if (!Number.isInteger(stars)) return;
+        sessionStorage.setItem('va-stars', String(stars));
+        show(stars);
+      } catch {}
+    };
+    load();
+  }
+</script>
+
+<style>
+  svg { width: 1.25em; height: 1.25em; flex: none; fill: currentColor; fill-rule: evenodd; }
+  .yt { fill: #ff0033; }
+  .bmc { fill: #e0a800; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.7rem 1.35rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 3rem;
+    color: var(--sl-color-white);
+    font-weight: 700;
+    line-height: 1.25;
+    text-decoration: none;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .btn:hover { border-color: var(--va-link); }
+  .btn:focus-visible { outline: 2px solid var(--va-link); outline-offset: 3px; }
+  .main { border-color: transparent; background: #5ccbff; color: #06202e; }
+  .main:hover { border-color: transparent; background: #8bdcff; }
+
+  .big {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 6vw, 5rem);
+    align-items: center;
+  }
+  .big p { margin: 0; color: var(--va-muted); }
+  .star > p:first-of-type { max-width: 34rem; font-size: 1.125rem; }
+  .goal { max-width: 34rem; margin: 1.75rem 0 0; }
+  .goal strong { color: var(--sl-color-white); font-size: 1.25rem; }
+  .track { height: 0.7rem; margin-top: 0.6rem; border-radius: 1rem; background: var(--sl-color-gray-5); overflow: hidden; }
+  .fill { height: 100%; border-radius: 1rem; background: var(--va-link); }
+  .star .btn { margin: 1.75rem 0 1rem; padding: 0.9rem 1.7rem; font-size: 1.125rem; }
+  .big .how { font-size: 0.95rem; }
+  .gh {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.1rem 0.55rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 0.4rem;
+    color: var(--sl-color-white);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .gh svg { fill: none; stroke: currentColor; stroke-width: 2; }
+  .others { display: grid; gap: 2.5rem; }
+  .others .btn { margin-top: 1rem; }
+
+  .small {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .small p { flex: 1 1 16rem; margin: 0; }
+  .small strong { display: block; color: var(--sl-color-white); font-size: var(--sl-text-base); }
+  .row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .small .btn { padding: 0.5rem 1rem; }
+
+  @media (max-width: 50rem) { .big { grid-template-columns: minmax(0, 1fr); } }
+</style>

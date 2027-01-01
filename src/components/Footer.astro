@@ -1,0 +1,39 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+import Support from './Support.astro';
+import {url} from '../lib/url.mjs';
+
+// The home page has its own, bigger support section
+const home = ['', 'index'].includes(Astro.locals.starlightRoute.entry.id);
+
+const links = [
+  ['Get Started', url('/docs/viewassist-setup')],
+  ['Voice Commands', url('/docs/extend-functionality/voice-commands')],
+  ['Privacy', url('/docs/privacy')],
+  ['Discord', 'https://discord.gg/3WXXfGAf8T'],
+  ['Discussions', 'https://github.com/dinki/View-Assist/discussions'],
+  ['GitHub', 'https://github.com/dinki/View-Assist'],
+];
+---
+
+<Default />
+<div class="va-footer not-content">
+  {!home && <Support small />}
+  <nav aria-label="Footer">{links.map(([text, href]) => <a href={href}>{text}</a>)}</nav>
+  <p class="copy">Copyright © {new Date().getFullYear()} View Assist</p>
+</div>
+
+<style>
+  .va-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--sl-color-hairline-light);
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+  nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-bottom: 1rem; }
+  nav a { color: var(--sl-color-white); font-weight: 600; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  p { margin: 0 0 0.5rem; }
+  .copy { color: var(--sl-color-gray-3); }
+</style>

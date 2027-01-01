@@ -1,0 +1,29 @@
+---
+import Default from '@astrojs/starlight/components/Hero.astro';
+import VoiceDemo from './VoiceDemo.astro';
+import {url} from '../lib/url.mjs';
+import styles from '../styles/home.module.css';
+
+// Only the home page gets the big banner. The "page not found" page keeps the normal one.
+const home = ['', 'index'].includes(Astro.locals.starlightRoute.entry.id);
+---
+
+{home ? (
+  <div class:list={[styles.hero, 'va-home', 'not-content']}>
+    <div class={styles.heroInner}>
+      <div class={styles.pitch}>
+        <h1 id="_top" class={styles.headline}>Ask your home. <span>See the answer.</span></h1>
+        <p class={styles.tagline}><strong>The</strong> visual voice assistant for Home Assistant</p>
+        <p class={styles.lede}>
+          Ready-made voice commands for the things you ask every day, answered out loud and
+          on screen. Private, easy to install, and at home on the devices you already have.
+        </p>
+        <div class={styles.actions}>
+          <a class={styles.primary} href={url('/docs/viewassist-setup')}>Get started</a>
+          <a class={styles.secondary} href={url('/docs/extend-functionality/voice-commands')}>See what you can say</a>
+        </div>
+      </div>
+      <VoiceDemo />
+    </div>
+  </div>
+) : <Default />}
