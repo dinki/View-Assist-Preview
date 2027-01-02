@@ -77,15 +77,13 @@ Now that software has been installed on the device for streaming we can now inst
 **Repo:** https://github.com/AlexxIT/StreamAssist
 
 ### Installation
-1. Open HACS (typically in side navigation in your Home Assistant instance)  
-1. Go to Integrations 
-1. Click the 3 dots (upper top corner)
-1. Choose Custom repositories 
-1. Copy paste ```AlexxIT/StreamAssist```
-1. Go to Category: Integration 
-1. Click Add 
-1. Choose Stream Assist
-1. Click Install
+Stream Assist is not in the Marketplace catalog, so you add it with its link. For this, Home Assistant asks you to sign in to a GitHub account.
+
+1. Go to **Settings > Marketplace**.
+1. Select **Add from link** in the upper right.
+1. Under **GitHub link**, enter `AlexxIT/StreamAssist` and select **Add**.
+1. Open **Stream Assist** in the Marketplace and select **Install**.
+1. Select **Install** again to confirm.
 
 :::danger[Restart Required]
 You **must** restart Home Assistant to complete the installation.

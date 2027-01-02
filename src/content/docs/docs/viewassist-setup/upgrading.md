@@ -22,6 +22,7 @@ If you use an automation in a language other than English, keep it until the bui
 
 ## What else is different
 
+- **Updates come from the Home Assistant Marketplace.** When you move to Home Assistant 2026.11, everything you installed before, View Assist included, moves into it by itself. You find it under **Settings > Marketplace**.
 - **Settings have moved.** They are in **View Assist Settings** in the sidebar, and no longer under Devices & services.
 - **Sports scores, comics, news and the like** are now [plugins](../extend-functionality/plugins.md).
 - **Doorbell, laundry and other device messages** are now [alerts](../extend-functionality/alerts.md).
